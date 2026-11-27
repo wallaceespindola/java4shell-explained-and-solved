@@ -15,7 +15,7 @@ Tags: java, security, devops, kubernetes, vulnerability-management, platform-eng
 
 Java4Shell (CVE-2026-114938) was disclosed by Calif on 17 November 2026 ([Java4Shell: Write once, RCE everywhere](https://calif.io/java4shell)), the same day Oracle shipped its [November 2026 Critical Security Patch Update](https://www.oracle.com/security-alerts/cspunov2026.html). The bug is a heap buffer overflow in the HotSpot intrinsic behind `java.util.Base64.Decoder`, and it only bites on x86-64 CPUs with AVX-512 VBMI. The fix itself is a patch-level JDK update. This article is about running that update across a fleet.
 
-The harder problem shows up when you run hundreds of services across several JDK vendors, base images and instance types. The fix is small, and most of the effort goes into coordination: somebody has to decide which services are exposed, update the base images and sign off each service. And how do you know the running JVM is patched, as opposed to the image tag?
+The harder problem shows up when you run hundreds of services across several JDK vendors, base images and instance types. The fix is small, and most of the effort goes into coordination: somebody has to decide which services are exposed, update the base images and sign off each service. Confirming that the running JVM is patched, not just the image tag, is its own problem.
 
 This article covers that governance side: roles, a six-step remediation flow, how to classify exposure, the gates that stop a vulnerable runtime from reaching production, the timeline targets I'd use and what to measure. It's a proposal built on the published facts, and I don't have numbers from a live rollout to share. The examples come from the companion repo, [java4shell-explained-and-solved](https://github.com/wallaceespindola/java4shell-explained-and-solved).
 
@@ -115,7 +115,7 @@ Standard Java 8 and 11 are not affected, and neither is any ARM64 host (Graviton
 
 Reachability is the factor I'd expect teams to underestimate. Base64 decoding sits on many pre-authentication paths: HTTP Basic `Authorization` headers, JWT parsing, SAML and OIDC payloads, file uploads, webhook signatures, cookies and API gateways. A login page in front of the application is no protection if the decode happens before the credential check.
 
-From those factors I'd derive the priority bands from the [context doc in the repo](https://github.com/wallaceespindola/java4shell-explained-and-solved/blob/main/docs/java4shell-context.md), assuming the affected JDK runs on a VBMI CPU:
+From those factors I'd derive the priority bands from the [context doc in the repo](https://github.com/wallaceespindola/java4shell-explained-and-solved/blob/main/docs/java4shell-context.md). Critical and High assume the affected JDK runs on a VBMI CPU, and Low covers hosts without one:
 
 - **Critical:** internet-facing identity (Keycloak, PingFederate), internet-facing Spring Boot and API services, CI/CD and artifact systems (Jenkins, Artifactory, because of the supply-chain blast radius) and payment services.
 - **High:** post-auth platforms (Kafka, Elasticsearch, Solr), internal microservices and legacy applications (often the hardest to rebuild).

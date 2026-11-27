@@ -295,7 +295,7 @@ So the order of work stays the same: check, mitigate where the box says exposed,
 
 You can answer "is this JVM exposed" with three checks: `avx512vbmi` on an x86-64 CPU, a four-part version below the fix release, and `UseAVX=3` with `UseBASE64Intrinsics=true`. The repo's checker does the same in one command, with an exit code for scripts and a JSON endpoint for everything else. If the answer is yes, `-XX:-UseBASE64Intrinsics` or a node affinity rule buys you time, and a rebuilt image on the fixed JDK closes it. For the wider picture, the [Datadog Security Labs](https://securitylabs.datadoghq.com/articles/java4shell-remote-code-execution-in-openjdk-cve-2026-114938/) and [Eclypsium](https://eclypsium.com/blog/java4shell-patch-java-check-the-processor/) write-ups are good next reads.
 
-How are you tracking the fourth version number across your fleet, and did your scanners get it right the first time? I'd like to hear in the comments.
+How are you tracking the fourth version number across your fleet? I'd like to hear in the comments.
 
 **Examples repository:** every example in this article (the Java4Shell checker, the run scripts, the Docker and Kubernetes examples and the diagrams) is in <https://github.com/wallaceespindola/java4shell-explained-and-solved>.
 
