@@ -6,7 +6,7 @@ Wallace Espindola, Solution Architect ([GitHub](https://github.com/wallaceespind
 
 ## Abstract
 
-Java4Shell (CVE-2026-114938) is a heap buffer overflow in a HotSpot JIT intrinsic: the AVX-512 VBMI stub that replaces `java.util.Base64.Decoder.decodeBlock` on capable x86-64 CPUs. Exposure depends on the JDK build, the CPU and two HotSpot flags, none of which shows up in a dependency tree, and the fix lives in a fourth version number that many tools drop. This walkthrough is for the senior Java developers who will read the diff. It explains how an intrinsic replaces a pure-Java method at JIT time and why memory safety stops there, then walks through a single-file checker: VM flags via `HotSpotDiagnosticMXBean`, four-part `Runtime.Version` comparison, `/proc/cpuinfo`, the verdict, a self-test, an HTTP mode, CI exit codes, a Docker build stage, scripts and a Makefile. It closes with the flag mitigation, its cost and the checker's limits.
+Java4Shell (CVE-2026-114938) is a heap buffer overflow in a HotSpot JIT intrinsic: the AVX-512 VBMI stub that replaces `java.util.Base64.Decoder.decodeBlock` on capable x86-64 CPUs. Exposure depends on the JDK build, the CPU and two HotSpot flags, none of which shows up in a dependency tree, and the fix lives in a fourth version number that many tools drop. This walkthrough is for the senior Java developers who will read the diff. It explains how an intrinsic replaces a pure-Java method at JIT time and why memory safety stops there, then walks through a single-file checker, from VM flags and version comparison to CI exit codes, and closes with the flag mitigation and the checker's limits.
 
 ## The situation
 
@@ -46,11 +46,12 @@ Once the caller gets hot, the C2 compiler sees the intrinsic candidate and, with
 
 ![Sequence diagram: decodeBlock runs as bounds-checked bytecode until JIT compilation binds it to a CPU-specific stub; only x86-64 with UseAVX=3 and avx512vbmi gets the vulnerable stub](diagrams/intrinsic-selection.png)
 
-You can watch the substitution yourself. Take a throwaway class `D` (not in the repository) whose `main` decodes the same 3,000-byte payload 200,000 times, and run it with the diagnostic flag that prints intrinsic decisions, first with defaults, then with the intrinsic off:
+You can watch the substitution yourself. [`IntrinsicWatch.java`](https://github.com/wallaceespindola/java4shell-explained-and-solved/blob/main/examples/detect/IntrinsicWatch.java) decodes a valid 3,000-character payload 200,000 times. Run it with the diagnostic flag that prints intrinsic decisions, first with defaults, then with the intrinsic off:
 
 ```bash
-java -XX:+UnlockDiagnosticVMOptions -XX:+PrintIntrinsics -cp . D 2>&1 | grep decodeBlock
-java -XX:-UseBASE64Intrinsics -XX:+UnlockDiagnosticVMOptions -XX:+PrintIntrinsics -cp . D 2>&1 | grep decodeBlock
+java -XX:+UnlockDiagnosticVMOptions -XX:+PrintIntrinsics examples/detect/IntrinsicWatch.java | grep decodeBlock
+java -XX:-UseBASE64Intrinsics -XX:+UnlockDiagnosticVMOptions -XX:+PrintIntrinsics \
+     examples/detect/IntrinsicWatch.java | grep decodeBlock
 ```
 
 On my JDK 25 machine (Apple Silicon, so ARM64) the first run reports the intrinsic and the second reports an ordinary inline:
@@ -64,7 +65,7 @@ So `UseBASE64Intrinsics=true` alone doesn't mean exposure: ARM64 has its own, un
 
 ## The four-part version number
 
-The fix ships as a patch-level release with a fourth component: 17.0.21.1 (Java 17 is affected from 17.0.6), 21.0.13.1, 25.0.5.1 and 27.0.1.1, plus 8u513-perf for the Java 8 Performance Pack. Standard Java 8 and 11 aren't affected. A build reporting `21.0.13` is vulnerable and `21.0.13.1` is not, so any regex, dashboard or scanner that keeps three components sees one version. `Runtime.Version` handles this if you ask for the right field: `update()` returns the third component and `patch()` the fourth, which is 0 when absent. On JDK 25, `Runtime.Version.parse("21.0.13").patch()` returns 0 and `parse("21.0.13.1+1-LTS").patch()` returns 1. `Runtime.Version.compareTo` also weighs pre-release and build data (`21.0.13.1+7` sorts above `21.0.13.1`, `21.0.13.1-ea` below), so for "below the fix?" the checker compares the four numbers itself. All numbers here are upstream and Oracle numbering. Temurin, Corretto, Zulu, Red Hat and other distributions ship their own build numbers and timelines, so the vendor's advisory is the authority for your build.
+The fix ships as a patch-level release with a fourth component: 17.0.21.1 (Java 17 is affected from 17.0.6), 21.0.13.1, 25.0.5.1 and 27.0.1.1, plus 8u513-perf for the Java 8 Performance Pack. Standard Java 8 and 11 aren't affected. A build reporting `21.0.13` is vulnerable and `21.0.13.1` is not, so any regex, dashboard or scanner that keeps three components sees one version. `Runtime.Version` handles this if you ask for the right field: `update()` returns the third component and `patch()` the fourth, which is 0 when absent. On JDK 25, `Runtime.Version.parse("21.0.13").patch()` returns 0 and `parse("21.0.13.1+1-LTS").patch()` returns 1. `Runtime.Version.compareTo` also weighs pre-release and build data (`21.0.13.1+7` sorts above `21.0.13.1`, `21.0.13.1-ea` below), so for "below the fix?" the checker compares the four numbers itself. These are upstream and Oracle numbers. Temurin, Corretto, Zulu, Red Hat and other distributions ship their own build numbers and timelines, so the vendor's advisory is the authority for your build.
 
 ## The checker, top to bottom
 
@@ -217,7 +218,7 @@ All of that feeds one small, pure function:
     }
 ```
 
-The software conditions come first because they are always readable. If any rules the stub out (not x86-64, a fixed or unaffected build, `UseAVX` below 3, the intrinsic disabled), the answer is `NOT_EXPOSED`. Only then does the CPU decide, and an unreadable CPU gives `UNKNOWN`. So an x86 Windows box with the mitigation flag still gets a definite answer.
+The software conditions come first because they are always readable. If any rules the stub out (not x86-64, a fixed or unaffected build, `UseAVX` below 3, the intrinsic disabled), the answer is `NOT_EXPOSED`. Only then does the CPU decide, and an unreadable CPU gives `UNKNOWN`.
 
 ### The self-test
 
@@ -260,7 +261,7 @@ verdict              NOT_EXPOSED
 self-test passed
 ```
 
-Both exit with 0, and the result shows why the verdict is a combination rather than a version check. By upstream numbering this build is below 25.0.5.1, so `affectedBuild` is `true` (Corretto may number its fix differently: the vendor-numbering limit in practice). The intrinsic is on and the CPU flags are unknown, since macOS has no `/proc/cpuinfo`. The verdict is still `NOT_EXPOSED`, because the architecture rules the stub out first.
+Both exit with 0, and the result shows why the verdict is a combination rather than a version check. By upstream numbering this build is below 25.0.5.1, so `affectedBuild` is `true` (Corretto may number its fix differently). The intrinsic is on and the CPU flags are unknown, since macOS has no `/proc/cpuinfo`. The verdict is still `NOT_EXPOSED`, because the architecture rules the stub out first.
 
 ## Serving the result over HTTP
 
@@ -393,13 +394,14 @@ How are you verifying the fourth version component across your fleet today? I'd 
 
 Wallace Espindola is a Solution Architect working on Java and Spring Boot, Python and FastAPI, and cloud-native microservices on Kubernetes and OpenShift. He writes about software architecture and practical security, and publishes the code behind his articles on GitHub.
 
-Examples repository: <https://github.com/wallaceespindola/java4shell-explained-and-solved>
+**Examples repository:** every example in this article (the Java4Shell checker, the run scripts, the Docker and Kubernetes examples and the diagrams) is in <https://github.com/wallaceespindola/java4shell-explained-and-solved>.
 
 Need more tech insights?
 Check out my GitHub, LinkedIn, and Speaker Deck.
 Happy coding!
 
 Wallace Espindola, Solution Architect
-GitHub: <https://github.com/wallaceespindola/>
-LinkedIn: <https://www.linkedin.com/in/wallaceespindola/>
-Speaker Deck: <https://speakerdeck.com/wallacese>
+
+- GitHub: <https://github.com/wallaceespindola/>
+- LinkedIn: <https://www.linkedin.com/in/wallaceespindola/>
+- Speaker Deck: <https://speakerdeck.com/wallacese>

@@ -13,7 +13,7 @@ Tags: java, security, devops, kubernetes, vulnerability-management, platform-eng
 
 ![Banner for an article on governing the Java4Shell JDK vulnerability response across an enterprise service fleet](banner.jpg)
 
-Java4Shell (CVE-2026-114938) was disclosed by Calif on 17 November 2026 ([Java4Shell: Write once, RCE everywhere](https://calif.io/java4shell)), the same day Oracle shipped its [November 2026 Critical Security Patch Update](https://www.oracle.com/security-alerts/cspunov2026.html). The bug is a heap buffer overflow in the HotSpot intrinsic behind `java.util.Base64.Decoder`, and it only bites on x86-64 CPUs with AVX-512 VBMI. Most of the write-ups so far explain the bug and the fix for one application. That part is well covered, and the fix itself is a patch-level JDK update.
+Java4Shell (CVE-2026-114938) was disclosed by Calif on 17 November 2026 ([Java4Shell: Write once, RCE everywhere](https://calif.io/java4shell)), the same day Oracle shipped its [November 2026 Critical Security Patch Update](https://www.oracle.com/security-alerts/cspunov2026.html). The bug is a heap buffer overflow in the HotSpot intrinsic behind `java.util.Base64.Decoder`, and it only bites on x86-64 CPUs with AVX-512 VBMI. The fix itself is a patch-level JDK update. This article is about running that update across a fleet.
 
 The harder problem shows up when you run hundreds of services across several JDK vendors, base images and instance types. The fix is small, and most of the effort goes into coordination: somebody has to decide which services are exposed, update the base images and sign off each service. And how do you know the running JVM is patched, as opposed to the image tag?
 
@@ -31,12 +31,13 @@ There are two more details that matter for governance. The fix lives in the four
 
 ## Roles: who owns what
 
-I'd split the response across three roles, plus an incident lead who runs the clock.
+I'd split the response across four roles, plus an incident lead who runs the clock.
 
 - **Platform team:** owns the corporate JDK distributions and golden base images, the pipeline gates and the admission policies. Ships the patched base images, triggers dependent rebuilds and publishes the fixed version per Java line. Also owns the runtime inventory, because nobody else can see every image.
 - **Service owners:** own their code paths and their deployments. Confirm whether untrusted Base64 is decoded before authentication, apply the temporary mitigation if asked, rebuild on the new base image, run regression and performance tests and roll out. They don't pick JDK versions during the incident.
 - **Security:** owns the exposure classification rules, the priority of each service, exceptions and the post-patch investigation. Reads crash history and anomalous activity from before the patch.
 - **Infrastructure or cloud team:** labels nodes by CPU features, can move workloads to unaffected node pools and patches JDKs on VMs and bare metal.
+- **Incident lead:** owns the timeline, the priority calls when teams compete for the same window and the daily status.
 
 Two rules keep this from turning into a debate. First, the platform team decides the target version for each Java line, once, and publishes it. Service teams don't each read vendor advisories. Second, a service is only "done" when the running JVM reports the fixed version, not when a merge request is approved.
 
@@ -76,7 +77,7 @@ while read -r ns pod node; do
 done
 ```
 
-It prints the node name next to each pod's runtime, so you can join the two lists and see which vulnerable JVMs actually sit on VBMI nodes. The assumptions in the header comment are real limits: distroless images without `java` on the PATH and multi-container pods will slip through. For a fleet, I'd use this as a first-day sanity check and rely on an image scanner (Trivy or Grype) and SBOMs for the record of truth.
+It prints the node name next to each pod's runtime, so you can join the two lists and see which vulnerable JVMs actually sit on VBMI nodes. The assumptions in the header comment are real limits: distroless images without `java` on the PATH and multi-container pods will slip through. For a fleet, I'd use this as a first-day sanity check and rely on an image scanner (Trivy or Grype) and SBOMs as the system of record.
 
 For VMs and bare metal, the same question is answered per host. The repo's [`examples/detect/check-host.sh`](https://github.com/wallaceespindola/java4shell-explained-and-solved/blob/main/examples/detect/check-host.sh) does it for one host and one `java` binary, and it's simple enough to wrap in an Ansible task:
 
@@ -258,13 +259,14 @@ The ability to patch and redeploy the whole stack quickly is itself a security c
 
 I'm curious whether others already treat the JDK as a governed platform component with its own owner and gates, or still patch it service by service. Let me know in the comments.
 
-Examples repository: <https://github.com/wallaceespindola/java4shell-explained-and-solved>
+**Examples repository:** every example in this article (the Java4Shell checker, the run scripts, the Docker and Kubernetes examples and the diagrams) is in <https://github.com/wallaceespindola/java4shell-explained-and-solved>.
 
 Need more tech insights?
 Check out my GitHub, LinkedIn, and Speaker Deck.
 Happy coding!
 
 Wallace Espindola, Solution Architect
-GitHub: <https://github.com/wallaceespindola/>
-LinkedIn: <https://www.linkedin.com/in/wallaceespindola/>
-Speaker Deck: <https://speakerdeck.com/wallacese>
+
+- GitHub: <https://github.com/wallaceespindola/>
+- LinkedIn: <https://www.linkedin.com/in/wallaceespindola/>
+- Speaker Deck: <https://speakerdeck.com/wallacese>

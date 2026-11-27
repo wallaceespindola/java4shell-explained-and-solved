@@ -3,7 +3,7 @@ title: "Check the JVM that production actually runs"
 platform: Substack
 newsletter: Code & Coffee
 author: Wallace Espindola
-description: "Java4Shell (CVE-2026-114938) depends on the four-part JDK version, the CPU the pod landed on and the effective JIT flags. One habit covers all three: check the runtime in production."
+description: "Java4Shell exposure depends on the four-part JDK version, the CPU the pod landed on and the JIT flags. One habit covers all three."
 tags: [java, java4shell, jvm, security, kubernetes]
 ---
 
@@ -35,7 +35,7 @@ First, the four-part version. The fix lives in the fourth version number. Per th
 
 Second, the CPU the pod landed on. The vulnerable stub only runs on x86-64 CPUs with AVX-512 VBMI: Intel Xeon Ice Lake, Sapphire Rapids, Emerald Rapids and Granite Rapids, plus AMD Zen 4 and newer. Skylake-SP and Cascade Lake have AVX-512 without VBMI, and Zen 3 and older don't have it. ARM64 (Graviton, Apple Silicon, Ampere) isn't exposed at all. That's why your Apple Silicon laptop tells you nothing. In the cloud the instance type decides, so the same container image can be exposed on one node pool and safe on another. [Eclypsium's title says it well](https://eclypsium.com/blog/java4shell-patch-java-check-the-processor/): patch Java, but check the processor first.
 
-Third, the effective JIT flags. HotSpot only picks the vulnerable path when `UseAVX=3` (the default on those CPUs) and `UseBASE64Intrinsics=true` (also the default). `UseBASE64Intrinsics=true` on its own doesn't mean exposure, because on non-VBMI CPUs the intrinsic uses a different, unaffected code path. And the flags you think you set aren't always the flags the JVM runs with. `JAVA_TOOL_OPTIONS` overrides any existing value, so a mitigation added in one place can silently replace options set somewhere else.
+Third, the effective JIT flags. HotSpot only picks the vulnerable path when `UseAVX=3` (the default on those CPUs) and `UseBASE64Intrinsics=true` (also the default). `UseBASE64Intrinsics=true` on its own doesn't mean exposure, because on non-VBMI CPUs the intrinsic uses a different, unaffected code path. And the flags you think you set aren't always the flags the JVM runs with. `JAVA_TOOL_OPTIONS` overrides any existing value, so a mitigation added in one place can silently replace options set somewhere else. Merge the values, don't replace them.
 
 Here's how the three checks combine, plus the one question that sets the urgency:
 
@@ -102,7 +102,7 @@ You could read all of the above as a Java4Shell checklist and file it away once 
 
 Base images drift. A floating tag only helps if it's re-pulled, and the image that's running was built from whatever the tag pointed at on build day. Node pools change instance types when someone resizes or rebuilds a cluster. JVM options pile up in Helm values, start scripts and vendor-specific options files (Jira, Keycloak and Jenkins each have their own). None of that is visible from a developer laptop or from a scan of `pom.xml`.
 
-Java4Shell just makes the gap expensive. The [OX Security analysis](https://www.ox.security/blog/java4shell-cve-2026-114938-rce-risk/) describes it as easy to crash and hard to exploit, and estimates that fewer than 0.12% of JVMs are at realistic risk of remote code execution. Independent reproductions confirmed the overflow but called reliable RCE hard. A crash, though, is easy, and Base64 decoding sits on plenty of paths that run before authentication: Basic auth headers, JWT parsing, SAML and OIDC payloads, webhook signatures. So I'd treat every exposed instance as at least DoS-vulnerable, and the only way to know which instances are exposed is to look at them.
+Java4Shell just makes the gap expensive. The [OX Security analysis](https://www.ox.security/blog/java4shell-cve-2026-114938-rce-risk/) describes it as easy to crash and hard to exploit, and estimates that fewer than 0.12% of JVMs are at realistic risk of remote code execution. Independent reproductions, such as [Datadog Security Labs' analysis](https://securitylabs.datadoghq.com/articles/java4shell-remote-code-execution-in-openjdk-cve-2026-114938/), confirmed the overflow but called reliable RCE hard. A crash, though, is easy, and Base64 decoding sits on plenty of paths that run before authentication: Basic auth headers, JWT parsing, SAML and OIDC payloads, webhook signatures. So I'd treat every exposed instance as at least DoS-vulnerable, and the only way to know which instances are exposed is to look at them.
 
 ## Where it doesn't pay off
 
@@ -125,7 +125,7 @@ There's also a trap in the habit itself. Checking production tells you what's ru
 
 If step 5 shows a different version or different flags from the ones you expected, that's the habit paying for itself.
 
-As of 19 November 2026, no in-the-wild exploitation had been reported. That gives you time to build the habit before you need it. Vendor advisories remain the authoritative source for the build you actually run, and distribution patch status changes daily.
+In the sources I checked, no in-the-wild exploitation had been reported as of 19 November 2026. That gives you time to build the habit before you need it. Vendor advisories remain the authoritative source for the build you actually run, and distribution patch status changes daily.
 
 ## Wrapping up
 
@@ -133,13 +133,14 @@ Java4Shell lives in the runtime, depends on the hardware and hides its fix in th
 
 My question for you: when a runtime CVE lands, how does your team find out which JDK build is actually running in production? Hit reply or drop a comment. I read every one.
 
-Examples repository: <https://github.com/wallaceespindola/java4shell-explained-and-solved>
+**Examples repository:** every example in this article (the Java4Shell checker, the run scripts, the Docker and Kubernetes examples and the diagrams) is in <https://github.com/wallaceespindola/java4shell-explained-and-solved>.
 
 Need more tech insights?
 Check out my GitHub, LinkedIn, and Speaker Deck.
 Happy coding!
 
 Wallace Espindola, Solution Architect
-GitHub: <https://github.com/wallaceespindola/>
-LinkedIn: <https://www.linkedin.com/in/wallaceespindola/>
-Speaker Deck: <https://speakerdeck.com/wallacese>
+
+- GitHub: <https://github.com/wallaceespindola/>
+- LinkedIn: <https://www.linkedin.com/in/wallaceespindola/>
+- Speaker Deck: <https://speakerdeck.com/wallacese>

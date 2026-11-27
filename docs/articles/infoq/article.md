@@ -11,7 +11,7 @@ and an "originally published on InfoQ" note. AI tool disclosure goes in the Info
 **Wallace Espindola, Solution Architect** ([GitHub](https://github.com/wallaceespindola/) ·
 [LinkedIn](https://www.linkedin.com/in/wallaceespindola/))
 
-## Key takeaways
+**Key Takeaways**
 
 - Java4Shell (CVE-2026-114938) sits in a HotSpot JIT intrinsic, which places it one layer below Log4Shell and Spring4Shell and outside the reach of dependency-only scanning.
 - The same container image can be exposed on one node pool and safe on another, because the vulnerable code path is selected only on x86-64 CPUs with AVX-512 VBMI.
@@ -35,11 +35,11 @@ The three incidents form a clear progression when placed side by side. Log4Shell
 
 *Figure 1: Three Java incidents, each one layer further from the application code. Blue marks dependency-level flaws that software composition analysis can see, red marks the runtime-level flaw it cannot, and amber marks the hardware condition below it.*
 
-Each step down changes who owns the fix. A library or framework flaw is fixed by the team that owns the build file. A runtime flaw is fixed by whoever owns the base image, the JDK distribution and, in practice, the rebuild of every service that inherits them. The [comparison in the series context document](https://github.com/wallaceespindola/java4shell-explained-and-solved) summarizes the shift: the primary fix moved from "update Log4j" and "update Spring" to "update the JDK and rebuild images".
+Each step down changes who owns the fix. A library or framework flaw is fixed by the team that owns the build file. A runtime flaw is fixed by whoever owns the base image, the JDK distribution and, in practice, the rebuild of every service that inherits them. The [comparison in the series context document](https://github.com/wallaceespindola/java4shell-explained-and-solved/blob/main/docs/java4shell-context.md) summarizes the shift: the primary fix moved from "update Log4j" and "update Spring" to "update the JDK and rebuild images".
 
 The mechanism, described in technical analyses from [Datadog Security Labs](https://securitylabs.datadoghq.com/articles/java4shell-remote-code-execution-in-openjdk-cve-2026-114938/) and [Ostorlab](https://blog.ostorlab.co/java4shell-openjdk-base64-rce-cve-2026-114938.html), explains why the runtime layer matters. On CPUs with AVX-512 VBMI, HotSpot replaces the pure-Java `decodeBlock` loop with a hand-written vectorized stub. For specially malformed input, that stub writes past the end of the output buffer before Java's normal validation rejects the string. Published analyses put the overrun at roughly 62 to 64 bytes. Java's memory safety guarantees apply to bytecode, not to JIT-generated native stubs, so the overflow corrupts adjacent heap memory.
 
-For architects, the lesson is about scope. "Memory-safe language" was always a statement about the application layer, and the runtime underneath contains native, hardware-specific code paths that few people review. Base64 decoding also sits on many pre-authentication paths (HTTP Basic headers, JWT parsing, SAML and OIDC payloads, webhook signatures, cookies), so a login page offers no protection when the decode runs before the credential check. Pre-authentication reachability was reported for Keycloak, Jira, Confluence, Jenkins, JFrog Artifactory and PingFederate, according to [The Hacker News](https://thehackernews.com/2026/11/java4shell-cve-2026-114938-enables-pre.html) and vendor advisories.
+For architects, the lesson is about scope. "Memory-safe language" was always a statement about the application layer, and the runtime underneath contains native, hardware-specific code paths that few people review. Base64 decoding also sits on many pre-authentication paths (HTTP Basic headers, JWT parsing, SAML and OIDC payloads, webhook signatures, cookies), so a login page offers no protection when the decode runs before the credential check. Pre-authentication reachability was reported for Keycloak, Jira, Confluence, Jenkins, JFrog Artifactory and PingFederate, according to [The Hacker News](https://thehackernews.com/2026/11/java4shell-cve-2026-114938-enables-pre.html) and vendor guidance such as the [Keycloak](https://github.com/keycloak/keycloak/issues/55293) and [Jenkins](https://www.jenkins.io/blog/2026/11/18/mitigating-java4shell/) posts.
 
 ## Exposure that depends on the hardware
 
@@ -51,7 +51,7 @@ The processor matrix is specific. Intel Xeon Ice Lake, Sapphire Rapids, Emerald 
 
 *Figure 2: The same image, three outcomes. Blue nodes are neutral inputs and decisions, red is exposed, amber is mitigated by a JVM flag but still due for patching, and green is not exposed.*
 
-In a cloud environment, this means the instance type decides. Many current-generation x86 instances on AWS, Azure and GCP run Ice Lake, Sapphire Rapids or Zen 4. A Deployment that was safe yesterday can become exposed after a node pool upgrade to a newer instance family, with no change to the image, the code or the dependency tree. The reverse is also true: moving a workload to ARM64 or to a non-VBMI pool removes the exposure without touching the software, which is why the [series context document](https://github.com/wallaceespindola/java4shell-explained-and-solved) lists rescheduling as a valid short-term containment option.
+In a cloud environment, this means the instance type decides. Many current-generation x86 instances on AWS, Azure and GCP run Ice Lake, Sapphire Rapids or Zen 4. A Deployment that was safe yesterday can become exposed after a node pool upgrade to a newer instance family, with no change to the image, the code or the dependency tree. The reverse is also true: moving a workload to ARM64 or to a non-VBMI pool removes the exposure without touching the software, which is why the [series context document](https://github.com/wallaceespindola/java4shell-explained-and-solved/blob/main/docs/java4shell-context.md) lists rescheduling as a valid short-term containment option.
 
 I think the practical consequence is that CPU feature flags now belong in the security model. Most asset inventories record the image, the JDK version and perhaps the operating system. Few record the CPU model of the host or node pool, and fewer still join that data to the runtime version. For Java4Shell, the exposure classification is a product of four variables (affected version, AVX-512 VBMI, internet exposure and data sensitivity), and one of them lives in infrastructure metadata that application teams rarely see.
 
@@ -67,7 +67,7 @@ On precision, the fix lives in the fourth version component. A build that report
 
 Vendor numbering adds another layer. All HotSpot-based distributions inherit the bug (Eclipse Temurin, Amazon Corretto, Azul Zulu, Red Hat build of OpenJDK, Microsoft Build of OpenJDK and distribution packages), and each ships its own build numbers and timelines. In the first days after disclosure several vendors had trackers open without fixed builds. A runtime-aware SBOM therefore needs to record the vendor and the full version string, not a normalized major and minor number.
 
-Finally, the image tag is not the running process. Verification has to confirm the version the JVM reports at runtime, and the effective JIT flags of that exact binary. The repository's detection guide uses the following checks, trimmed here to the two that matter most for this argument:
+Finally, the image tag is not the running process. Verification has to confirm the version the JVM reports at runtime, and the effective JIT flags of that exact binary. The repository's detection guide uses the following checks, trimmed here to the two that matter most for this argument (step numbers kept from the guide):
 
 ```bash
 # 1. CPU: does the host expose AVX-512 VBMI? (Linux)
@@ -95,7 +95,7 @@ Exploitability is contested as well. Calif demonstrated remote code execution in
 
 A crash, on the other hand, is easy to trigger. Denial of service is the most likely impact, and for identity providers, CI servers and payment services that alone is a serious outcome. So the reasonable reading is that every exposed instance is at least DoS-vulnerable, with RCE as a lower-probability, higher-impact case.
 
-There are also costs to the response itself. The targeted mitigation, `-XX:-UseBASE64Intrinsics`, slows Base64 decoding, which is relevant for JWT-heavy gateways and upload services. The broader `-XX:UseAVX=2` affects every vectorized intrinsic and has a larger performance cost. Relying on `-XX:DisableIntrinsic=_base64_decodeBlock` alone was flagged in published analyses as not reliably covering the vulnerable path. Rescheduling onto ARM64 or older x86 pools trades exposure for capacity and possibly cost. None of these is free, and each one should be measured.
+There are also costs to the response itself. The targeted mitigation, `-XX:-UseBASE64Intrinsics`, slows Base64 decoding, which is relevant for JWT-heavy gateways and upload services. The broader `-XX:UseAVX=2` affects every vectorized intrinsic and has a larger performance cost. Relying on `-XX:DisableIntrinsic=_base64_decodeBlock` alone was flagged in [Ostorlab's analysis](https://blog.ostorlab.co/java4shell-openjdk-base64-rce-cve-2026-114938.html) as not reliably covering the vulnerable path. Rescheduling onto ARM64 or older x86 pools trades exposure for capacity and possibly cost. None of these is free, and each one should be measured.
 
 ## Architectural patterns that respond
 
@@ -148,13 +148,14 @@ Does your current inventory let you answer, with one query, which running JVMs a
 
 Wallace Espindola is a Solution Architect working on Java and Python backends, cloud-native microservices on Kubernetes and OpenShift, and the platform practices that keep large service fleets patchable. He writes and speaks about software architecture, runtime security and engineering process. You can find his work on [GitHub](https://github.com/wallaceespindola/) and connect with him on [LinkedIn](https://www.linkedin.com/in/wallaceespindola/).
 
-Examples repository: <https://github.com/wallaceespindola/java4shell-explained-and-solved>
+**Examples repository:** every example in this article (the Java4Shell checker, the run scripts, the Docker and Kubernetes examples and the diagrams) is in <https://github.com/wallaceespindola/java4shell-explained-and-solved>.
 
 Need more tech insights?
 Check out my GitHub, LinkedIn, and Speaker Deck.
 Happy coding!
 
 Wallace Espindola, Solution Architect
-GitHub: <https://github.com/wallaceespindola/>
-LinkedIn: <https://www.linkedin.com/in/wallaceespindola/>
-Speaker Deck: <https://speakerdeck.com/wallacese>
+
+- GitHub: <https://github.com/wallaceespindola/>
+- LinkedIn: <https://www.linkedin.com/in/wallaceespindola/>
+- Speaker Deck: <https://speakerdeck.com/wallacese>

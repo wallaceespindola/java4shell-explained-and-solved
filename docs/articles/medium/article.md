@@ -26,7 +26,7 @@ This article is not a patching guide. The hands-on material (detection scripts, 
 
 That's the playbook most Java shops carry now. Inventory your dependencies, compare them against advisories, bump, rebuild, redeploy. It is a good playbook. It also taught us a mental model in which "our code plus our dependencies" is the whole attack surface, and everything below the build file is a platform that just works.
 
-I think that model was always incomplete. Java4Shell is the first time in a while that the gap shows up with a name, a catchy nickname and pre-authentication reachability in products many companies run.
+I think that model was always incomplete. Java4Shell is the first time in a while that the gap shows up with a catchy name and pre-authentication reachability in products many companies run.
 
 ## What actually sits below the pom
 
@@ -79,7 +79,7 @@ echo "Runtime: $("$JAVA" -version 2>&1 | head -1)"
 "$JAVA" -XX:+PrintFlagsFinal -version 2>/dev/null | grep -E '\b(UseAVX|UseBASE64Intrinsics)\b'
 ```
 
-Three questions, three lines of output: does the CPU have the instruction set, which runtime is this exactly, and are the two flags that select the stub switched on. The same three questions, asked of a fleet, are what an exposure inventory for this bug looks like. (Note that `UseBASE64Intrinsics=true` alone doesn't mean exposure. On CPUs without VBMI the intrinsic uses a different, unaffected code path.)
+Three questions, three checks: does the CPU have the instruction set, which runtime is this exactly, and are the two flags that select the stub switched on. The same three questions, asked of a fleet, are what an exposure inventory for this bug looks like. (Note that `UseBASE64Intrinsics=true` alone doesn't mean exposure. On CPUs without VBMI the intrinsic uses a different, unaffected code path.)
 
 There's a version-number trap here too, and it's the kind of detail that tells you which tools were built for this world. The fixed releases are 17.0.21.1, 21.0.13.1, 25.0.5.1 and 27.0.1.1 (Oracle and OpenJDK numbering, and each vendor ships its own build numbers). The fix lives in the fourth component. A build reporting `21.0.13` is still vulnerable, and `21.0.13.1` is not. As the [DEV Community write-up on the fourth version number](https://dev.to/ianwieds/the-java4shell-fix-lives-in-the-fourth-version-number-3p26) points out, any regex, dashboard or scanner that truncates versions to three components will get this wrong in one direction or the other.
 
@@ -124,7 +124,7 @@ I find this snippet a little unsettling, in a useful way. A scheduling rule is a
 
 How the bug was found matters too. According to Calif and press coverage, the researchers used OpenAI Codex to audit HotSpot intrinsics, reportedly finding the bug in about one hour and building a working proof of concept in roughly two more, for under US$200 in model usage. Those are the researchers' own figures, and I'd treat them as such rather than as a benchmark.
 
-Even with that caveat, the direction seems clear to me. Intrinsics are native runtime code that few people have reviewed. They are hand-written, architecture-specific and performance-critical, and the number of people who can read them fluently has always been small. For years, part of their safety came from obscurity, not in the sense of hidden code (OpenJDK is open source) but in the sense of attention: few people had the time and skill to look.
+Even with that caveat, the direction seems clear to me. Intrinsics are native runtime code that few people have reviewed. They are hand-written, architecture-specific and performance-critical, and the number of people who can read them fluently has always been small. For years, part of their safety came from obscurity, meaning attention rather than secrecy (OpenJDK is open source): few people had the time and skill to look.
 
 If AI-assisted auditing makes that look cheap, the pool of people looking grows on both sides. Researchers and attackers get the same tools. I'd read that as a reason to assume that low-traffic native code across our stacks (runtimes, crypto providers, compression libraries, codecs) will get much more scrutiny than it used to, and that the disclosure rate in those layers may follow. The same tools are available to the teams that maintain them, which is the more hopeful reading.
 
@@ -139,7 +139,7 @@ I've argued that Java4Shell changes how we should think about runtime risk. It's
 - **Most JVMs aren't exposed:** standard Java 8 and Java 11 are not affected (the Java 8 Enterprise Performance Pack is). ARM64 hosts are not affected. x86-64 hosts without AVX-512 VBMI are not affected. As [Eclypsium put it](https://eclypsium.com/blog/java4shell-patch-java-check-the-processor/), patch Java, but check the processor first.
 - **No exploitation in the wild was reported** as of 19 November 2026.
 
-None of that makes the bug harmless. A crash is easy to trigger, so every exposed instance should be treated as at least vulnerable to denial of service, and a crash loop on an identity provider or a CI server is a real outage. But I'd be overstating my case if I said every Java shop is one header away from remote code execution. The honest summary is narrower: a small, hardware-defined slice of the fleet is at realistic risk, a larger slice can be crashed, and almost nobody's standard tooling would have told them which slice they were in.
+None of that makes the bug harmless. A crash is easy to trigger, so every exposed instance should be treated as at least vulnerable to denial of service, and a crash loop on an identity provider or a CI server is a real outage. But I'd be overstating my case if I said every Java shop is one header away from remote code execution. The summary is narrower: a small, hardware-defined slice of the fleet is at realistic risk, a larger slice can be crashed, and almost nobody's standard tooling would have told them which slice they were in.
 
 ## What I would change, not just patch
 
@@ -169,15 +169,14 @@ I'm curious how this landed in your organization. Did your scanners flag Java4Sh
 
 ---
 
-<!-- markdownlint-disable MD034 -->
-Examples repository: https://github.com/wallaceespindola/java4shell-explained-and-solved
+**Examples repository:** every example in this article (the Java4Shell checker, the run scripts, the Docker and Kubernetes examples and the diagrams) is in <https://github.com/wallaceespindola/java4shell-explained-and-solved>.
 
 Need more tech insights?
 Check out my GitHub, LinkedIn, and Speaker Deck.
 Happy coding!
 
 Wallace Espindola, Solution Architect
-GitHub: https://github.com/wallaceespindola/
-LinkedIn: https://www.linkedin.com/in/wallaceespindola/
-Speaker Deck: https://speakerdeck.com/wallacese
-<!-- markdownlint-enable MD034 -->
+
+- GitHub: <https://github.com/wallaceespindola/>
+- LinkedIn: <https://www.linkedin.com/in/wallaceespindola/>
+- Speaker Deck: <https://speakerdeck.com/wallacese>

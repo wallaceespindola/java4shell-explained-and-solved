@@ -2,7 +2,7 @@
 author: Wallace Espindola
 linkedin: https://www.linkedin.com/in/wallaceespindola/
 github: https://github.com/wallaceespindola/
-description: What engineering managers, CTOs and platform leads decide in the first 72 hours of Java4Shell (CVE-2026-114938), a runtime-level flaw that dependency scanners can't see.
+description: What engineering leaders decide in the first 72 hours of Java4Shell (CVE-2026-114938), a runtime flaw dependency scanners can't see.
 ---
 
 # Java4Shell is a platform question. Who owns your runtime?
@@ -17,7 +17,7 @@ That last point changes who has to act. With Log4Shell, the fix was a library bu
 
 Base64 decoding sits on many pre-authentication paths: HTTP Basic headers, JWT parsing, SAML and OIDC payloads, cookies, webhooks and uploads. A login page is no protection if the decode happens before the credential check. On CPUs with AVX-512 VBMI, the vectorized decode stub writes past its output buffer before Java's validation rejects the input. [Calif's disclosure](https://calif.io/java4shell) rates it 9.2 Critical (CVSS 4.0), while [Oracle's November 2026 Critical Security Patch Update](https://www.oracle.com/security-alerts/cspunov2026.html) lists a top Java SE score of 8.1 (CVSS 3.1).
 
-How bad is it in practice? Calif demonstrated remote code execution in lab conditions. Independent reproductions confirmed the overflow but described reliable RCE as hard, and [OX Security](https://www.ox.security/blog/java4shell-cve-2026-114938-rce-risk/) estimated that fewer than 0.12% of JVMs are at realistic risk of it. No in-the-wild exploitation was reported as of 19 November 2026. A crash, though, is easy to trigger. So I'd plan for denial of service on every exposed instance and treat RCE as the tail risk.
+In practice, the risk is narrower than the name suggests. Calif demonstrated remote code execution in lab conditions. Independent reproductions confirmed the overflow but described reliable RCE as hard, and [OX Security](https://www.ox.security/blog/java4shell-cve-2026-114938-rce-risk/) estimated that fewer than 0.12% of JVMs are at realistic risk of it. No in-the-wild exploitation was reported as of 19 November 2026. A crash, though, is easy to trigger. So I'd plan for denial of service on every exposed instance and treat RCE as the tail risk.
 
 Application teams won't see any of this in a pull request. The vulnerable code ships in base images, VM templates, vendor appliances and node pools, which is platform territory.
 
@@ -78,7 +78,7 @@ The incident is the cheap moment to get budget for work that pays off on the nex
 - **Runtime inventory:** continuous records of the full JDK version and CPU model per host or node pool. Tools such as Trivy, Grype and Node Feature Discovery cover parts of this.
 - **SBOMs that include the runtime:** Syft can generate them. A Maven-only SBOM would have shown a clean bill of health for every service here.
 
-Behind those, admission policies (Kyverno or OPA Gatekeeper) that reject known-bad runtimes, and digest-pinned images with Renovate or Dependabot proposing the bumps.
+Beyond those, admission policies (Kyverno or OPA Gatekeeper) that reject known-bad runtimes, and digest-pinned images with Renovate or Dependabot proposing the bumps.
 
 ## What to measure
 
@@ -109,7 +109,7 @@ Who owns the Java runtime in your organization today, and could they produce an 
 
 ---
 
-Examples repository: <https://github.com/wallaceespindola/java4shell-explained-and-solved>
+**Examples repository:** every example in this article (the Java4Shell checker, the run scripts, the Docker and Kubernetes examples and the diagrams) is in <https://github.com/wallaceespindola/java4shell-explained-and-solved>.
 
 Need more tech insights?
 Check out my GitHub, LinkedIn, and Speaker Deck.
@@ -117,8 +117,8 @@ Happy coding!
 
 Wallace Espindola, Solution Architect
 
-GitHub: <https://github.com/wallaceespindola/>
-LinkedIn: <https://www.linkedin.com/in/wallaceespindola/>
-Speaker Deck: <https://speakerdeck.com/wallacese>
+- GitHub: <https://github.com/wallaceespindola/>
+- LinkedIn: <https://www.linkedin.com/in/wallaceespindola/>
+- Speaker Deck: <https://speakerdeck.com/wallacese>
 
 **#java4shell #cybersecurity #platformengineering #java #engineeringleadership #devsecops**

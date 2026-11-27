@@ -9,7 +9,7 @@
 > Where sources disagree (severity score, exploitability, distribution patch status), the disagreement is stated
 > explicitly. Vendor advisories remain the authoritative source for the build you actually run.
 
-## TL;DR
+## Summary
 
 | Question | Short answer |
 |---|---|

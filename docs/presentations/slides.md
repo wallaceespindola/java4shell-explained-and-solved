@@ -103,6 +103,7 @@ style: |
   section.lead p { color: #cbd5e1; font-size: 23px; margin: 4px 0; }
   section.lead strong { color: #fff; }
   section.lead a { color: #5eead4; }
+  section.code pre { font-size: 0.72em; }
 ---
 
 <!-- _class: lead -->
@@ -254,6 +255,8 @@ In the cloud, the instance type decides the first question. The same image can b
 
 ---
 
+<!-- _class: code -->
+
 # Check a host
 
 ```bash
@@ -270,6 +273,8 @@ Three things per JVM: the CPU flag, the full four-part version, and the effectiv
 -->
 
 ---
+
+<!-- _class: code -->
 
 # Check from inside the JVM
 

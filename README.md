@@ -90,7 +90,7 @@ from that host's base image).
 | `docs/java4shell-context.md` | Source of truth: the vulnerability, detection, remediation, references |
 | `docs/glossary.md` | Every acronym used in the repo |
 | `docs/diagrams/` | Mermaid sources and rendered PNGs |
-| `examples/detect/` | `Java4ShellCheck.java` (checker and HTTP service), `check-host.sh` |
+| `examples/detect/` | `Java4ShellCheck.java` (checker and HTTP service), `check-host.sh`, `IntrinsicWatch.java` (watch the JIT pick the intrinsic) |
 | `examples/docker/`, `examples/kubernetes/` | Remediation and mitigation examples |
 | `scripts/` | `run` and `kill` scripts for sh, PowerShell and cmd |
 | `docs/articles/`, `docs/presentations/` | Articles and a talk deck on the topic |
