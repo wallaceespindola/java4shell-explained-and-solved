@@ -1,0 +1,52 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - name: Self-test
+        run: java examples/detect/Java4ShellCheck.java --self-test
+      - name: Check the runner JVM (report only)
+        run: java examples/detect/Java4ShellCheck.java || echo "exit code $? (1 exposed, 2 unknown)"
+      - name: Service smoke test
+        run: |
+          scripts/run.sh 8080
+          for i in $(seq 1 30); do curl -sf localhost:8080/health && break; sleep 1; done
+          curl -sf localhost:8080/check
+          scripts/kill.sh
+      - name: Shell syntax
+        run: bash -n scripts/*.sh examples/detect/*.sh examples/kubernetes/*.sh
+
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint Markdown
+        uses: DavidAnson/markdownlint-cli2-action@v19
+        with:
+          globs: "**/*.md"
+      - name: Check relative links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --no-progress "**/*.md"
+          fail: true
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image (the build stage runs the self-test)
+        run: docker build -t java4shell-check:ci .

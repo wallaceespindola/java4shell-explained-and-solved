@@ -1,0 +1,9 @@
+flowchart TD
+ A[Vendor JDK security release] --> B[Corporate golden base images: Java 17, 21, 25]
+ B --> C[Pipeline: scan, build, test, sign, SBOM]
+ C --> D[Banking services]
+ C --> E[Payments services]
+ C --> F[Identity services]
+ D & E & F --> G[Admission policy: reject vulnerable runtimes]
+ G --> H[Verified production deployment]
+ style H fill:#dcfce7,stroke:#16a34a,color:#111827

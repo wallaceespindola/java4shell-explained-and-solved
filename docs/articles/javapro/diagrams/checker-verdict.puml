@@ -1,0 +1,36 @@
+@startuml checker-verdict
+skinparam backgroundColor #ffffff
+skinparam defaultFontSize 14
+skinparam activityBackgroundColor #e8f4f8
+skinparam activityBorderColor #01579b
+skinparam activityDiamondBackgroundColor #fff9c4
+skinparam activityDiamondBorderColor #fbc02d
+title Java4ShellCheck: from inputs to exit code
+
+start
+partition "report(): gather inputs from the running JVM" {
+  :Runtime.version()  ->  isAffected(v);
+  :System.getProperty("os.arch");
+  :HotSpotDiagnosticMXBean  ->  UseAVX, UseBASE64Intrinsics;
+  :/proc/cpuinfo flags  ->  avx512vbmi (Optional);
+}
+partition "verdict()" {
+  if (x86-64 AND affected build\nAND UseAVX >= 3\nAND UseBASE64Intrinsics?) then (no)
+    :NOT_EXPOSED\nexit 0; <<#dcfce7>>
+    stop
+  else (yes)
+    if (avx512vbmi readable?) then (no)
+      :UNKNOWN\nexit 2; <<#fef3c7>>
+      stop
+    else (yes)
+      if (avx512vbmi present?) then (yes)
+        :EXPOSED\nexit 1; <<#fee2e2>>
+        stop
+      else (no)
+        :NOT_EXPOSED\nexit 0; <<#dcfce7>>
+        stop
+      endif
+    endif
+  endif
+}
+@enduml

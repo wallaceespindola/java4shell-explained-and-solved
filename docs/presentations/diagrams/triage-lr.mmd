@@ -1,0 +1,14 @@
+flowchart LR
+ B{avx512vbmi<br/>CPU?} -- Yes --> C{Affected<br/>JDK build?}
+ B -- No --> S1[Not exposed]
+ C -- No --> S2[Not exposed]
+ C -- Yes --> D{UseAVX=3 and<br/>intrinsic on?}
+ D -- No --> S3[Mitigated]
+ D -- Yes --> E{Base64 reachable<br/>before auth?}
+ E -- Yes --> P1[Critical: 24h]
+ E -- No --> P2[High: days]
+ style S1 fill:#dcfce7,stroke:#16a34a,color:#111827
+ style S2 fill:#dcfce7,stroke:#16a34a,color:#111827
+ style S3 fill:#fef3c7,stroke:#d97706,color:#111827
+ style P1 fill:#fee2e2,stroke:#dc2626,color:#111827
+ style P2 fill:#fef3c7,stroke:#d97706,color:#111827

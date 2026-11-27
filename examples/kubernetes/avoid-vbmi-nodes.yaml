@@ -1,0 +1,12 @@
+# Strategic-merge patch: keep a workload off nodes that advertise AVX-512 VBMI (needs Node Feature Discovery).
+# kubectl patch deployment my-app --patch-file examples/kubernetes/avoid-vbmi-nodes.yaml
+spec:
+  template:
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: feature.node.kubernetes.io/cpu-cpuid.AVX512VBMI
+                    operator: DoesNotExist

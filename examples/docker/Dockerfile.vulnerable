@@ -1,0 +1,5 @@
+# Vulnerable: 21.0.13 predates the 21.0.13.1 fix for CVE-2026-114938.
+FROM eclipse-temurin:21.0.13-jre
+WORKDIR /app
+COPY target/application.jar app.jar
+ENTRYPOINT ["java", "-jar", "app.jar"]

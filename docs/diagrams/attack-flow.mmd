@@ -1,0 +1,12 @@
+flowchart TD
+ A[Attacker: malformed Base64 string] --> B[Java application: Spring Boot, Jira, Keycloak, Jenkins]
+ B --> C{CPU has AVX-512 VBMI<br/>and intrinsic enabled?}
+ C -- No --> D[Pure-Java or AVX2 decoder<br/>input rejected safely]
+ C -- Yes --> E[AVX-512 VBMI decode stub]
+ E --> F[Out-of-bounds heap write<br/>about 62-64 bytes]
+ F --> G[JVM crash: denial of service]
+ F --> H[Heap grooming: potential RCE]
+ style D fill:#dcfce7,stroke:#16a34a,color:#111827
+ style F fill:#fee2e2,stroke:#dc2626,color:#111827
+ style G fill:#fef3c7,stroke:#d97706,color:#111827
+ style H fill:#fee2e2,stroke:#dc2626,color:#111827

@@ -1,0 +1,14 @@
+flowchart LR
+  L["<b>2021: Log4Shell</b><br/>CVE-2021-44228<br/>Layer: logging library<br/>Hardware dependent: no<br/>Visible to SCA: yes<br/>Fix: update Log4j"]
+  S["<b>2022: Spring4Shell</b><br/>CVE-2022-22965<br/>Layer: application framework<br/>Hardware dependent: no<br/>Visible to SCA: yes<br/>Fix: update Spring"]
+  J["<b>2026: Java4Shell</b><br/>CVE-2026-114938<br/>Layer: runtime JIT intrinsic<br/>Hardware dependent: yes<br/>Visible to SCA: no<br/>Fix: update JDK, rebuild images"]
+  CPU["<b>Below the runtime</b><br/>x86-64 CPU features<br/>decide which native<br/>stub HotSpot selects"]
+  L -- "down one layer" --> S
+  S -- "down to the runtime" --> J
+  J -. "conditioned by" .-> CPU
+  classDef dep fill:#e7f5ff,stroke:#1971c2,color:#111827,stroke-width:2px
+  classDef rt fill:#fee2e2,stroke:#dc2626,color:#111827,stroke-width:2px
+  classDef hw fill:#fef3c7,stroke:#d97706,color:#111827,stroke-width:2px
+  class L,S dep
+  class J rt
+  class CPU hw

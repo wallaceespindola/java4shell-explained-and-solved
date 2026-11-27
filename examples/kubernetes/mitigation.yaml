@@ -1,0 +1,10 @@
+# Strategic-merge patch: disable the Base64 intrinsic until the patched image is deployed.
+# kubectl patch deployment my-app --patch-file examples/kubernetes/mitigation.yaml
+spec:
+  template:
+    spec:
+      containers:
+        - name: my-app
+          env:
+            - name: JAVA_TOOL_OPTIONS
+              value: "-XX:-UseBASE64Intrinsics"

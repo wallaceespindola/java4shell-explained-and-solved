@@ -1,0 +1,15 @@
+flowchart TD
+ A[Java process] --> B{x86-64 CPU with<br/>avx512vbmi?}
+ B -- No --> S1[Not exposed<br/>patch on normal cadence]
+ B -- Yes --> C{JDK 17.0.6+, 21, 25, 27<br/>or 8 perf pack, unpatched?}
+ C -- No --> S2[Not exposed]
+ C -- Yes --> D{UseAVX=3 and<br/>UseBASE64Intrinsics=true?}
+ D -- No --> S3[Mitigated by flags<br/>still schedule the patch]
+ D -- Yes --> E{Untrusted Base64<br/>reachable before auth?}
+ E -- Yes --> P1[Critical: mitigate now,<br/>patch within 24h]
+ E -- No --> P2[High: patch within days]
+ style S1 fill:#dcfce7,stroke:#16a34a,color:#111827
+ style S2 fill:#dcfce7,stroke:#16a34a,color:#111827
+ style S3 fill:#fef3c7,stroke:#d97706,color:#111827
+ style P1 fill:#fee2e2,stroke:#dc2626,color:#111827
+ style P2 fill:#fef3c7,stroke:#d97706,color:#111827

@@ -1,0 +1,18 @@
+flowchart LR
+  IMG["One container image<br/>unpatched JDK 21.0.13"] --> SCHED{"Scheduler places pod"}
+  SCHED -- "pool A" --> A["Intel Sapphire Rapids<br/>or AMD Zen 4<br/>avx512vbmi present"]
+  SCHED -- "pool B" --> B["Intel Cascade Lake<br/>AVX-512 without VBMI"]
+  SCHED -- "pool C" --> C["ARM64<br/>Graviton, Ampere"]
+  A --> AF{"UseAVX=3 and<br/>UseBASE64Intrinsics?"}
+  AF -- "defaults" --> AX["Exposed:<br/>VBMI decode stub"]
+  AF -- "-XX:-UseBASE64Intrinsics" --> AM["Mitigated,<br/>patch still due"]
+  B --> BX["Not exposed:<br/>unaffected code path"]
+  C --> CX["Not exposed:<br/>ARM64 unaffected"]
+  classDef neutral fill:#e7f5ff,stroke:#1971c2,color:#111827,stroke-width:2px
+  classDef bad fill:#fee2e2,stroke:#dc2626,color:#111827,stroke-width:2px
+  classDef warn fill:#fef3c7,stroke:#d97706,color:#111827,stroke-width:2px
+  classDef ok fill:#dcfce7,stroke:#16a34a,color:#111827,stroke-width:2px
+  class IMG,SCHED,A,B,C,AF neutral
+  class AX bad
+  class AM warn
+  class BX,CX ok

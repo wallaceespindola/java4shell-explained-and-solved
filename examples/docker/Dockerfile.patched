@@ -1,0 +1,5 @@
+# Patched: pin the fixed release by digest once you have verified it reports 21.0.13.1 or the vendor equivalent.
+FROM eclipse-temurin:21-jre@sha256:<verified-digest-of-patched-image>
+WORKDIR /app
+COPY target/application.jar app.jar
+ENTRYPOINT ["java", "-jar", "app.jar"]

@@ -1,0 +1,11 @@
+flowchart LR
+ A[Malformed<br/>Base64 input] --> C{AVX-512 VBMI<br/>+ intrinsic on?}
+ C -- No --> D[Safe decoder<br/>input rejected]
+ C -- Yes --> E[VBMI decode stub]
+ E --> F[Heap write past buffer<br/>about 62-64 bytes]
+ F --> G[JVM crash]
+ F --> H[Potential RCE]
+ style D fill:#dcfce7,stroke:#16a34a,color:#111827
+ style F fill:#fee2e2,stroke:#dc2626,color:#111827
+ style G fill:#fef3c7,stroke:#d97706,color:#111827
+ style H fill:#fee2e2,stroke:#dc2626,color:#111827

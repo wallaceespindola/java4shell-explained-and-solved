@@ -1,0 +1,46 @@
+@startuml intrinsic-selection
+skinparam backgroundColor #ffffff
+skinparam defaultFontSize 14
+skinparam sequenceMessageAlign left
+skinparam participantBackgroundColor #e8f4f8
+skinparam participantBorderColor #01579b
+skinparam noteBackgroundColor #fff9c4
+skinparam noteBorderColor #fbc02d
+title How Base64.Decoder.decodeBlock becomes a native stub
+
+participant "Application\n(decode0 loop)" as app
+participant "Interpreter /\nbytecode" as interp
+participant "C2 JIT compiler" as jit
+participant "Stub selection\n(CPU features + flags)" as stubs
+participant "Native decode stub" as stub
+
+app -> interp : decodeBlock(src, sp, sl, dst, dp, ...)
+note right of interp
+  Pure Java loop: every dst[...] store
+  is bounds-checked by the JVM
+end note
+interp --> app : bytes written
+
+== method becomes hot ==
+app -> jit : compile caller
+jit -> jit : decodeBlock is @IntrinsicCandidate
+alt UseBASE64Intrinsics = false
+  jit --> app : compile the Java body (JVM safety checks kept)
+else UseBASE64Intrinsics = true
+  jit -> stubs : which stub for this CPU?
+  alt x86-64, UseAVX = 3, avx512vbmi
+    stubs --> jit : AVX-512 VBMI stub\n(the Java4Shell code path)
+  else other x86-64 or ARM64
+    stubs --> jit : different, unaffected stub
+  end
+  jit --> app : call site bound to the stub
+end
+
+app -> stub : decodeBlock(...) on later calls
+note right of stub
+  Hand-written machine code.
+  No bytecode, so no JVM bounds checks:
+  dst is assumed large enough
+end note
+stub --> app : bytes written
+@enduml

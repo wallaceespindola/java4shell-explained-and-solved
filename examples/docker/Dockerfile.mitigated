@@ -1,0 +1,6 @@
+# Temporary mitigation until the patched image ships. Merge with any JAVA_TOOL_OPTIONS you already set.
+FROM eclipse-temurin:21.0.13-jre
+ENV JAVA_TOOL_OPTIONS="-XX:-UseBASE64Intrinsics"
+WORKDIR /app
+COPY target/application.jar app.jar
+ENTRYPOINT ["java", "-jar", "app.jar"]

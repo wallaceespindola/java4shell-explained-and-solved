@@ -22,3 +22,25 @@
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+
+# Local env and secrets
+.env
+.env.*
+!.env.example
+
+# Node tooling (markdownlint, marp, mermaid-cli via npx)
+node_modules/
+
+# Run scripts state
+.run/
+
+# Generated slide HTML
+docs/presentations/*.html
+
+# Agent scratch
+.claude/settings.local.json

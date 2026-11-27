@@ -1,0 +1,6 @@
+services:
+  java4shell-check:
+    build: .
+    image: java4shell-check:local
+    ports:
+      - "${PORT:-8080}:8080"
