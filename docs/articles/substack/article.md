@@ -1,5 +1,5 @@
 ---
-title: "Check the JVM that production actually runs"
+title: "Java4Shell: check the JVM that production actually runs"
 platform: Substack
 newsletter: Code & Coffee
 author: Wallace Espindola
@@ -15,7 +15,7 @@ tags: [java, java4shell, jvm, security, kubernetes]
 
 ![Banner for the Code and Coffee issue on checking the production JVM for Java4Shell](banner.png)
 
-# Check the JVM that production actually runs
+# Java4Shell: check the JVM that production actually runs
 
 Hey folks,
 
