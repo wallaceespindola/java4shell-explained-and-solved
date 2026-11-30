@@ -4,7 +4,7 @@
 
 [![Apache 2.0 License](https://img.shields.io/badge/License-Apache_2.0-blue)](LICENSE)
 [![Java 25](https://img.shields.io/badge/Java-25-ED8B00?logo=openjdk&logoColor=white)](examples/detect/Java4ShellCheck.java)
-[![CVE-2026-114938](https://img.shields.io/badge/CVE-2026--114938-critical-red)](docs/java4shell-context.md)
+[![CVE-2026-114938](https://img.shields.io/badge/CVE--2026--114938-critical-red)](docs/java4shell-context.md)
 [![Diagrams](https://img.shields.io/badge/Diagrams-Mermaid_%7C_PlantUML-ff3670?logo=mermaid&logoColor=white)](docs/diagrams)
 [![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)](Dockerfile)
 [![ci](https://github.com/wallaceespindola/java4shell-explained-and-solved/actions/workflows/ci.yml/badge.svg)](https://github.com/wallaceespindola/java4shell-explained-and-solved/actions/workflows/ci.yml)
