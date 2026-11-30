@@ -3,7 +3,7 @@ marp: true
 theme: default
 paginate: true
 size: 16:9
-footer: 'Java4Shell, Explained and Solved'
+footer: 'Java4Shell Explained and Solved'
 style: |
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
   :root {
@@ -110,7 +110,7 @@ style: |
 <!-- _footer: '' -->
 <!-- _paginate: false -->
 
-# Java4Shell, Explained and Solved
+# Java4Shell Explained and Solved
 
 ## Finding and Fixing a Runtime Vulnerability Your Dependency Scanner Can't See
 
