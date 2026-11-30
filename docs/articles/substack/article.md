@@ -96,6 +96,10 @@ check-jvm: ## Check this machine's java for Java4Shell exposure (exit 0 safe, 1 
 
 The exit code is the verdict: 0 not exposed, 1 exposed, 2 unknown (CPU flags unreadable). That makes it easy to drop into a pipeline step or a one-off `kubectl exec`. It compares all four version components, which is the point of the whole exercise.
 
+![Laptop on a desk next to a mug of coffee](images/laptop-coffee.jpg)
+
+*Photo by [Alex Knight](https://unsplash.com/@agk42) on [Unsplash](https://unsplash.com/photos/j4uuKnN43_M)*
+
 ## Why this is a habit and not a one-off
 
 You could read all of the above as a Java4Shell checklist and file it away once you're patched. I'd rather keep the habit, for a plain reason: the gap between "what we build" and "what runs" didn't start with this CVE and won't end with it.

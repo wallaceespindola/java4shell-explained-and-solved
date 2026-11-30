@@ -263,6 +263,10 @@ self-test passed
 
 Both exit with 0, and the result shows why the verdict is a combination rather than a version check. By upstream numbering this build is below 25.0.5.1, so `affectedBuild` is `true` (Corretto may number its fix differently). The intrinsic is on and the CPU flags are unknown, since macOS has no `/proc/cpuinfo`. The verdict is still `NOT_EXPOSED`, because the architecture rules the stub out first.
 
+![Monitor showing Java source code in an editor](images/java-code-monitor.jpg)
+
+*Photo by [Ilya Pavlov](https://unsplash.com/@ilyapavlov) on [Unsplash](https://unsplash.com/photos/OqtafYT5kTw)*
+
 ## Serving the result over HTTP
 
 To ask a running container, `--serve` starts the JDK's built-in HTTP server (the startup log line trimmed):
@@ -376,9 +380,9 @@ For a fleet, pair it with image scanners (Trivy, Grype), runtime-aware SBOMs and
 
 ## Summary
 
-Java4Shell shows that "memory-safe Java" describes bytecode. The machine code HotSpot substitutes for it carries no such guarantee. Exposure is a conjunction of four conditions, and the JDK lets you evaluate all of them from inside the process: `Runtime.Version` with `patch()`, `HotSpotDiagnosticMXBean` for the effective flags and, on Linux, `/proc/cpuinfo`. The real fix is the patched JDK (or your vendor's equivalent) and rebuilt images. The flag buys time, at a cost you should measure.
+Java4Shell shows that "memory-safe Java" describes bytecode, not the machine code HotSpot substitutes for it. Exposure needs four conditions, and the JDK lets you check all of them from inside the process: `Runtime.Version` with `patch()`, `HotSpotDiagnosticMXBean` for the effective flags and, on Linux, `/proc/cpuinfo`. The real fix is a patched vendor JDK and rebuilt images. The flag buys time, at a cost you should measure.
 
-How are you verifying the fourth version component across your fleet today? I'd like to hear which tools got it right and which truncated it.
+How are you verifying the fourth version component across your fleet? I'd like to hear which tools got it right and which truncated it.
 
 ## References
 

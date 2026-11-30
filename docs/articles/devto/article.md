@@ -156,6 +156,10 @@ Read it left to right the way the triage diagram reads top to bottom. `osArch` a
 
 There is also a `Dockerfile` and `docker-compose.yml` for the service (`make docker-build`, `make docker-up`). Keep in mind what that container measures: the Temurin 25 JRE inside the checker's image, on whatever CPU the container lands on. That is a good way to probe a node's CPU, but it says nothing about your application's JDK. For that, run the checker with the same `java` binary and the same `JAVA_TOOL_OPTIONS` as the application.
 
+![Server rack with rows of blinking green status lights in a data center](images/server-rack.jpg)
+
+*Photo by [Domaintechnik](https://unsplash.com/@fslfsl) on [Unsplash](https://unsplash.com/photos/VHmBX7FnXw0)*
+
 ## Then fix it: Docker before and after
 
 Here is the vulnerable image from [`examples/docker/Dockerfile.vulnerable`](https://github.com/wallaceespindola/java4shell-explained-and-solved/blob/main/examples/docker/Dockerfile.vulnerable):

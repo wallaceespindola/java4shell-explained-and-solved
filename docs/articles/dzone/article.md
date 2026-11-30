@@ -123,6 +123,10 @@ From those factors I'd derive the priority bands from the [context doc in the re
 
 Put the classification in a shared record that security owns, keyed by service, with one column per factor and the evidence for each answer. When someone asks why a service is "Low", the answer should point to a node label or a version string.
 
+![Aisle of a server room lined with metal equipment racks on both sides](images/server-room-aisle.jpg)
+
+*Photo by [İsmail Enes Ayhan](https://unsplash.com/@ismailenesayhan) on [Unsplash](https://unsplash.com/photos/lVZjvw-u9V8)*
+
 ## Containment while the fix rolls through
 
 Containment buys time for the services that can't wait for a rebuild. The targeted option is `-XX:-UseBASE64Intrinsics`, which disables only the Base64 intrinsics. `-XX:UseAVX=2` also works but disables every AVX-512 code path and costs more performance. Don't rely on `-XX:DisableIntrinsic=_base64_decodeBlock` alone, since published analyses warned it doesn't reliably cover the vulnerable path.

@@ -70,6 +70,10 @@ Fixed builds are 17.0.21.1, 21.0.13.1, 25.0.5.1, 27.0.1.1 and 8u513-perf in Orac
 
 One more point for the incident lead: patching does not evict an attacker who is already in. Ask for a review of JVM crash history from before the patch, and alert on unexpected crashes on AVX-512 nodes from now on.
 
+![Person writing on a glass whiteboard covered with planning diagrams](images/whiteboard-planning.jpg)
+
+*Photo by [Kvalifik](https://unsplash.com/@kvalifik) on [Unsplash](https://unsplash.com/photos/5Q07sS54D0Q)*
+
 ## What to fund after the incident
 
 The incident is the cheap moment to get budget for work that pays off on the next runtime CVE. Three items I'd put at the top:

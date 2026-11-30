@@ -57,6 +57,10 @@ I think the practical consequence is that CPU feature flags now belong in the se
 
 A fair objection is that this is a hardware problem and belongs to the infrastructure team. The defect, however, is in software (the JDK), and the hardware only selects whether the defective path runs. That makes the problem fixable by a patch, but it also means that a quick check on a developer laptop or a build agent can produce a false negative. The CPU check has to run on the production node, not inside a build container.
 
+![Close-up of a computer processor seated in its motherboard socket](images/cpu-socket.jpg)
+
+*Photo by [Olivier Collet](https://unsplash.com/@ocollet) on [Unsplash](https://unsplash.com/photos/JMwCe3w7qKk)*
+
 ## What SCA and SBOM practice misses
 
 Software composition analysis was the main tooling answer to Log4Shell, and it remains necessary. It is not sufficient for runtime flaws. A Maven-only scan cannot detect Java4Shell, because the vulnerable code is not in any artifact the build declares.

@@ -83,6 +83,10 @@ Three questions, three checks: does the CPU have the instruction set, which runt
 
 There's a version-number trap here too, and it's the kind of detail that tells you which tools were built for this world. The fixed releases are 17.0.21.1, 21.0.13.1, 25.0.5.1 and 27.0.1.1 (Oracle and OpenJDK numbering, and each vendor ships its own build numbers). The fix lives in the fourth component. A build reporting `21.0.13` is still vulnerable, and `21.0.13.1` is not. As the [DEV Community write-up on the fourth version number](https://dev.to/ianwieds/the-java4shell-fix-lives-in-the-fourth-version-number-3p26) points out, any regex, dashboard or scanner that truncates versions to three components will get this wrong in one direction or the other.
 
+![Close-up of a dark blue circuit board with its traces and components](images/circuit-board.jpg)
+
+*Photo by [Vishnu Mohanan](https://unsplash.com/@vishnumaiea) on [Unsplash](https://unsplash.com/photos/pfR18JNEMv8)*
+
 ## Scanners answered the question we asked them
 
 I don't blame SCA tools for missing Java4Shell. They do exactly what they were built for: read declared dependencies and match them against advisories. The JDK isn't a declared dependency in a pom. It arrives through a base image, an OS package, a golden VM template or a vendor appliance, and none of those show up in `mvn dependency:tree`.
