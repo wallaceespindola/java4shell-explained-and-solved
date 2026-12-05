@@ -17,6 +17,8 @@ tags: [java, java4shell, jvm, security, kubernetes]
 
 # Java4Shell: check the JVM that production actually runs
 
+**TL;DR:** Don't trust `java -version` on your laptop. Java4Shell exposure depends on the four-part JDK version, the CPU the pod landed on and the JIT flags, so check the JVM that production actually runs.
+
 Hey folks,
 
 Some runtime archaeology first. On 17 November 2026, [Calif disclosed Java4Shell](https://calif.io/java4shell) (CVE-2026-114938), the same day Oracle shipped its [November 2026 Critical Security Patch Update](https://www.oracle.com/security-alerts/cspunov2026.html). It's a heap overflow in the HotSpot intrinsic that decodes Base64 on CPUs with AVX-512 VBMI. Unlike Log4Shell, the bug sits in the Java runtime, not in a library. Your Maven and Gradle dependencies can be fully up to date and the service can still be exposed, and a dependency-only (SCA) scanner won't see it.

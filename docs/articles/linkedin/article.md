@@ -9,6 +9,8 @@ description: What engineering leaders decide in the first 72 hours of Java4Shell
 
 ![Banner for the article: Java4Shell as a platform ownership question for engineering leaders](banner.png)
 
+**TL;DR:** Java4Shell is a flaw in the Java runtime, not in a library, so the fix is a new JDK build and rebuilt images. Name one owner for the runtime, classify exposure by version, CPU and internet exposure, and patch centrally through golden base images.
+
 On 17 November 2026, Calif disclosed Java4Shell (CVE-2026-114938), the same day Oracle shipped its November Critical Security Patch Update. The flaw is a heap overflow in the HotSpot Base64 decode intrinsic, and it sits in the Java runtime itself. Teams with fully updated Maven and Gradle dependencies can still be exposed, and their dependency scanners will report nothing.
 
 That last point changes who has to act. With Log4Shell, the fix was a library bump that application teams could own. With Java4Shell, the fix is a new JDK build and rebuilt images, and in many organizations nobody can say with confidence who owns that layer. This article is for the engineering manager, CTO or platform lead who has to make the calls in the first 72 hours. The technical details, detection commands and examples are in the companion repo: [java4shell-explained-and-solved on GitHub](https://github.com/wallaceespindola/java4shell-explained-and-solved).

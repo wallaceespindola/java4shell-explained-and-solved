@@ -4,6 +4,8 @@
 
 Wallace Espindola, Solution Architect ([GitHub](https://github.com/wallaceespindola/), [LinkedIn](https://www.linkedin.com/in/wallaceespindola/))
 
+**TL;DR:** You can prove from inside the JVM whether it is exposed to Java4Shell: read the full runtime version, the architecture, the `UseAVX` and `UseBASE64Intrinsics` flags and the CPU flags, then map them to a verdict. The dependency-free, single-file checker in the companion repo does exactly that.
+
 ## Abstract
 
 Java4Shell (CVE-2026-114938) is a heap buffer overflow in a HotSpot JIT intrinsic: the AVX-512 VBMI stub that replaces `java.util.Base64.Decoder.decodeBlock` on capable x86-64 CPUs. Exposure depends on the JDK build, the CPU and two HotSpot flags, none of which shows up in a dependency tree, and the fix lives in a fourth version number that many tools drop. This walkthrough is for the senior Java developers who will read the diff. It explains how an intrinsic replaces a pure-Java method at JIT time and why memory safety stops there, then walks through a single-file checker, from VM flags and version comparison to CI exit codes, and closes with the flag mitigation and the checker's limits.

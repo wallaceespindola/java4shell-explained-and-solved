@@ -8,6 +8,8 @@ tags: java, security, docker, kubernetes
 
 ![Banner for the hands-on Java4Shell guide: checking a JVM for exposure and patching it](banner.png)
 
+**TL;DR:** Java4Shell (CVE-2026-114938) only hits x86-64 CPUs with AVX-512 VBMI running an unpatched JDK 17.0.6 or later, 21, 25 or 27 (or the Oracle Java 8 Enterprise Performance Pack) with the default JIT flags. Check the CPU flag, the four-part version and two JIT flags, run the checker, then move to a fixed build such as 21.0.13.1, with `-XX:-UseBASE64Intrinsics` as the stopgap.
+
 Java4Shell (CVE-2026-114938) went public on 17 November 2026, and the first question most teams ask is a plain one: is this JVM exposed or not? The answer depends on three things you can check in a few minutes per host. One is the CPU, one is the full Java version and one is a pair of JIT flags. If any of the three says no, that JVM is not exposed today, even if the patch still belongs on your list.
 
 This article covers the hands-on part. You check one box, then you fix it: the shell commands, the small checker in the companion repo (run it once, or run it as a service and read the JSON), the Docker images before and after, the Kubernetes mitigation patch and node affinity, and finally the patch itself. Everything quoted here lives in [the examples repository](https://github.com/wallaceespindola/java4shell-explained-and-solved).

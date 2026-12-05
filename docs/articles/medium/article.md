@@ -14,6 +14,8 @@ Meta description: Java4Shell (CVE-2026-114938) lives in the JDK's JIT-compiled n
 
 ---
 
+**TL;DR:** Clean dependencies don't prove you're safe from Java4Shell. The bug lives in JIT-compiled native code inside the JDK and only fires on certain CPUs, so "are we exposed?" now needs the runtime version and the hardware, not just the pom.
+
 Every big Java vulnerability of the last five years has started the same conversation. Someone posts the CVE in a team channel, someone else asks whether we are affected, and within an hour the answer comes back from a dependency scanner: we are on the bad version in these services, here are the pull requests. It's a good conversation to be able to have, and it took real work across the industry to get there.
 
 Java4Shell (CVE-2026-114938) breaks that conversation. It was disclosed by Calif on 17 November 2026, the same day Oracle shipped its [November 2026 Critical Security Patch Update](https://www.oracle.com/security-alerts/cspunov2026.html) and the [OpenJDK Vulnerability Group](https://openjdk.org/groups/vulnerability/advisories/) published its advisory. The flaw is in the Java runtime itself. An application with every Maven and Gradle dependency fully up to date can still be exposed, and a dependency-only scanner will report it as clean.

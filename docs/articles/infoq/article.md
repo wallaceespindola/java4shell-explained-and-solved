@@ -11,6 +11,8 @@ and an "originally published on InfoQ" note. AI tool disclosure goes in the Info
 **Wallace Espindola, Solution Architect** ([GitHub](https://github.com/wallaceespindola/) ·
 [LinkedIn](https://www.linkedin.com/in/wallaceespindola/))
 
+**TL;DR:** Java4Shell moves the attack surface below the dependency tree. Whether a service is exposed depends on its JDK build and on the CPU it is scheduled on, so the runtime needs the same inventory, gates and ownership that libraries already get.
+
 **Key Takeaways**
 
 - Java4Shell (CVE-2026-114938) sits in a HotSpot JIT intrinsic, which places it one layer below Log4Shell and Spring4Shell and outside the reach of dependency-only scanning.
